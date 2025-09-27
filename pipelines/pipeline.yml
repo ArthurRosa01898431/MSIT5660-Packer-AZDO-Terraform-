@@ -1,0 +1,70 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  terraformVersion: '1.5.7'
+  packerVersion: '1.9.4'
+
+stages:
+  - stage: Setup
+    displayName: 'Setup Tools'
+    jobs:
+    - job: InstallTools
+      displayName: 'Install Required Tools'
+      steps:
+      
+      # Install Terraform
+      - task: TerraformInstaller@1
+        displayName: 'Install Terraform'
+        inputs:
+          terraformVersion: $(terraformVersion)
+      
+      # Install Packer
+      - task: PackerTool@0
+        displayName: 'Install Packer'
+        inputs:
+          version: $(packerVersion)
+      
+      # Install Azure CLI
+      - task: AzureCLI@2
+        displayName: 'Install Azure CLI'
+        inputs:
+          azureSubscription: 'your-service-connection-name'
+          scriptType: 'bash'
+          scriptLocation: 'inlineScript'
+          inlineScript: |
+            # Azure CLI is pre-installed on Microsoft-hosted agents
+            az --version
+      
+      # Install Azure PowerShell
+      - task: AzurePowerShell@5
+        displayName: 'Install Azure PowerShell'
+        inputs:
+          azureSubscription: 'your-service-connection-name'
+          ScriptType: 'InlineScript'
+          Inline: |
+            # Azure PowerShell is pre-installed on Microsoft-hosted agents
+            Get-Module -ListAvailable Az
+          azurePowerShellVersion: 'LatestVersion'
+      
+      # Verify installations
+      - script: |
+          echo "Verifying tool installations:"
+          terraform --version
+          packer --version
+          az --version
+          pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
+        displayName: 'Verify Tool Installations'
+
+  - stage: Build
+    displayName: 'Build Stage'
+    dependsOn: Setup
+    jobs:
+    - job: YourBuildJob
+      displayName: 'Your Build Job'
+      steps:
+      - script: echo "Your build steps here"
+        displayName: 'Build Step'
