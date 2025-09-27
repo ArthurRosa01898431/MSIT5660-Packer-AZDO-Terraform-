@@ -17,31 +17,3 @@ jobs:
     inputs:
       terraformVersion: $(terraformVersion)
   
-  # Install Packer
-  - task: PackerTool@0
-    displayName: 'Install Packer'
-    inputs:
-      version: $(packerVersion)
-  
-  # Verify installations (Azure CLI and PowerShell are pre-installed)
-  - script: |
-      echo "Verifying tool installations:"
-      terraform --version
-      packer --version
-      az --version
-      pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
-    displayName: 'Verify Tool Installations'
-
-- job: Build
-  displayName: 'Build Job'
-  dependsOn: Setup
-  steps:
-  - script: echo "Your build steps here"
-    displayName: 'Build Step'
-
-- job: Deploy
-  displayName: 'Deploy Job'
-  dependsOn: Build
-  steps:
-  - script: echo "Your deploy steps here"
-    displayName: 'Deploy Step'
