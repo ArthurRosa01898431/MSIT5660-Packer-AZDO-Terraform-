@@ -1,3 +1,5 @@
+trigger:
+- main
 
 pool:
   vmImage: 'ubuntu-latest'
@@ -7,8 +9,8 @@ variables:
   packerVersion: '1.9.4'
 
 jobs:
-- job: Setup
-  displayName: 'Setup Tools'
+- job: SetupBuildDeploy
+  displayName: 'Setup, Build and Deploy'
   steps:
   
   # Install Terraform
@@ -17,3 +19,25 @@ jobs:
     inputs:
       terraformVersion: $(terraformVersion)
   
+  # Install Packer
+  - task: PackerTool@0
+    displayName: 'Install Packer'
+    inputs:
+      version: $(packerVersion)
+  
+  # Verify installations (Azure CLI and PowerShell are pre-installed)
+  - script: |
+      echo "Verifying tool installations:"
+      terraform --version
+      packer --version
+      az --version
+      pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
+    displayName: 'Verify Tool Installations'
+
+  # Build steps
+  - script: echo "Your build steps here"
+    displayName: 'Build Step'
+
+  # Deploy steps
+  - script: echo "Your deploy steps here"
+    displayName: 'Deploy Step'
