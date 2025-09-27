@@ -32,7 +32,7 @@ stages:
       - task: AzureCLI@2
         displayName: 'Install Azure CLI'
         inputs:
-          azureSubscription: 'your-service-connection-name'
+          azureSubscription: 'my-azure-subscription'
           scriptType: 'bash'
           scriptLocation: 'inlineScript'
           inlineScript: |
@@ -43,7 +43,7 @@ stages:
       - task: AzurePowerShell@5
         displayName: 'Install Azure PowerShell'
         inputs:
-          azureSubscription: 'your-service-connection-name'
+          azureSubscription: 'my-azure-subscription'
           ScriptType: 'InlineScript'
           Inline: |
             # Azure PowerShell is pre-installed on Microsoft-hosted agents
