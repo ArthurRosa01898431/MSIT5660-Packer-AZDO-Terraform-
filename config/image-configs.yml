@@ -1,0 +1,4 @@
+arthur-windows-server-2022:
+  publisher: "MicrosoftWindowsServer"
+  offer: "WindowsServer"
+  sku: "2022-datacenter-azure-edition-smalldisk"
