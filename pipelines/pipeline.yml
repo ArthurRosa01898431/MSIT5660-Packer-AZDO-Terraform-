@@ -95,13 +95,13 @@ jobs:
       script: |
         packer init .
         packer validate .
-      workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
   
   # Packer Build
   - task: PackerBuild@1
     displayName: 'Packer Build'
     inputs:
-      templatePath: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
+      templatePath: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
       command: 'build'
       variables: |
         packer_client_id=$(PACKER_CLIENT_ID)
