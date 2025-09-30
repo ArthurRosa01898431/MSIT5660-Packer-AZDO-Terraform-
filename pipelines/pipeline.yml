@@ -33,7 +33,7 @@ stages:
     
     - script: |
         sudo apt-get update
-        sudo snap install powershell 
+        sudo snap install powershell --classic
         sudo apt-get install -y unzip
         curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
       displayName: 'Install cli tools'
