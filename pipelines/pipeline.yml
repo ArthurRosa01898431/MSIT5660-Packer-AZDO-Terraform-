@@ -22,108 +22,89 @@ variables:
   TF_VAR_gallery_name: $(GALLERY_NAME)
   # IMAGE_NAME: 'mission-system-bst-windows-server-2022'
 
-stages:
-- stage: Setup
-  displayName: 'Setup Tools'
-  jobs:
-
-  - job: InstallTools
-    displayName: 'Install Required Tools'
-    steps:
+jobs:
+- job: SetupAndDeploy
+  displayName: 'Setup Tools and Deploy Infrastructure'
+  steps:
+  
+  # Install CLI tools
+  - script: |
+      sudo apt-get update
+      sudo snap install powershell --classic
+      sudo apt-get install -y unzip
+      curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+    displayName: 'Install cli tools'
     
-    - script: |
-        sudo apt-get update
-        sudo snap install powershell --classic
-        sudo apt-get install -y unzip
-        curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-      displayName: 'Install cli tools'
-      
-      # Install Terraform
-    - task: TerraformInstaller@1
-      displayName: 'Install Terraform'
-      inputs:
-        terraformVersion: latest
-    
-    # Install Packer
-    - task: PackerTool@0
-      displayName: 'Install Packer'
-      inputs:
-        version: 1.14.2
-    
-    # Verify installations (Azure CLI and PowerShell are pre-installed)
-    - script: |
-        echo "Verifying tool installations:"
-        terraform --version
-        packer --version
-        az --version
-        pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
-      displayName: 'Verify Tool Installations'
+  # Install Terraform
+  - task: TerraformInstaller@1
+    displayName: 'Install Terraform'
+    inputs:
+      terraformVersion: latest
+  
+  # Install Packer
+  - task: PackerTool@0
+    displayName: 'Install Packer'
+    inputs:
+      version: 1.14.2
+  
+  # Verify installations
+  - script: |
+      echo "Verifying tool installations:"
+      terraform --version
+      packer --version
+      az --version
+      pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
+    displayName: 'Verify Tool Installations'
 
-- stage: Infrastructure
-  displayName: 'Infrastructure Deployment'
-  dependsOn: Setup
-  jobs:
-  - job: TerraformDeploy
-    displayName: 'Terraform Deploy'
-    steps:
-    
-    # Terraform Init
-    - task: TerraformTaskV4@4
-      displayName: 'Terraform Init'
-      inputs:
-        provider: 'azurerm'
-        command: 'init'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-        backendServiceArm: 'my-azure-subscription'
-        backendAzureRmResourceGroupName: 'terraform'
-        backendAzureRmStorageAccountName: 'msit5660terraforn'
-        backendAzureRmContainerName: 'terraform'
-        backendAzureRmKey: 'terraform.tfstate'
+  # Terraform Init
+  - task: TerraformTaskV4@4
+    displayName: 'Terraform Init'
+    inputs:
+      provider: 'azurerm'
+      command: 'init'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+      backendServiceArm: 'my-azure-subscription'
+      backendAzureRmResourceGroupName: 'terraform'
+      backendAzureRmStorageAccountName: 'msit5660terraforn'
+      backendAzureRmContainerName: 'terraform'
+      backendAzureRmKey: 'terraform.tfstate'
 
-    # Terraform Plan
-    - task: TerraformTaskV4@4
-      displayName: 'Terraform Plan'
-      inputs:
-        provider: 'azurerm'
-        command: 'plan'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-        environmentServiceNameAzureRM: 'my-azure-subscription'
+  # Terraform Plan
+  - task: TerraformTaskV4@4
+    displayName: 'Terraform Plan'
+    inputs:
+      provider: 'azurerm'
+      command: 'plan'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+      environmentServiceNameAzureRM: 'my-azure-subscription'
 
-    # Terraform Apply
-    - task: TerraformTaskV4@4
-      displayName: 'Terraform Apply'
-      inputs:
-        provider: 'azurerm'
-        command: 'apply'
-        workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-        environmentServiceNameAzureRM: 'my-azure-subscription'
+  # Terraform Apply
+  - task: TerraformTaskV4@4
+    displayName: 'Terraform Apply'
+    inputs:
+      provider: 'azurerm'
+      command: 'apply'
+      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+      environmentServiceNameAzureRM: 'my-azure-subscription'
 
-- stage: BuildImage
-  displayName: 'Build Image'
-  dependsOn: Infrastructure
-  jobs:
-  - job: PackerBuild
+  # Packer Init and Validate
+  - task: PowerShell@2
+    displayName: 'Packer Init and Validate'
+    inputs:
+      targetType: 'inline'
+      script: |
+        packer init .
+        packer validate .
+      workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
+  
+  # Packer Build
+  - task: PackerBuild@1
     displayName: 'Packer Build'
-    steps:
-    
-    # Packer Init and Validate
-    - task: PowerShell@2
-      displayName: 'Packer Init and Validate'
-      inputs:
-        targetType: 'inline'
-        script: |
-          packer init .
-          packer validate .
-        workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
-    
-    # Packer Build
-    - task: PackerBuild@1
-      displayName: 'Packer Build'
-      inputs:
-        templatePath: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
-        command: 'build'
-        variables: |
-          packer_client_id=$(PACKER_CLIENT_ID)
-          packer_client_secret=$(PACKER_CLIENT_SECRET)
-          lab_subscription_id=$(LAB_SUBSCRIPTION_ID)
-          lab_tenant_id=$(LAB_TENANT_ID)
+    inputs:
+      templatePath: '$(System.DefaultWorkingDirectory)/image-configs/$(IMAGE_NAME)/packer'
+      command: 'build'
+      variables: |
+        packer_client_id=$(PACKER_CLIENT_ID)
+        packer_client_secret=$(PACKER_CLIENT_SECRET)
+        lab_subscription_id=$(LAB_SUBSCRIPTION_ID)
+        lab_tenant_id=$(LAB_TENANT_ID)
