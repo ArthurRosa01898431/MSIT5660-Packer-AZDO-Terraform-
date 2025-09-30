@@ -6,8 +6,8 @@ source azure-arm vm {
 
     shared_image_gallery_destination {
         subscription = var.lab_subscription_id
-        resource_group = var.gallery_resource_group
-        gallery_name = var.gallery_name
+        resource_group = "packer-rg"
+        gallery_name = "baseline_image_cg"
         image_name = var.image_name
         image_version = var.image_version
 }

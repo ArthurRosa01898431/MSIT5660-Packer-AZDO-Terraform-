@@ -42,13 +42,3 @@ variable image_offer {
 variable image_sku {
   type = string
 }
-
-// Resource group name for the shared image gallery
-variable gallery_resource_group {
-  type = string
-}
-
-// Name of the shared image gallery
-variable gallery_name {
-  type = string
-}
