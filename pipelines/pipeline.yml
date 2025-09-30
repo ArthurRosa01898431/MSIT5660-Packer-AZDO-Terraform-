@@ -18,11 +18,9 @@ parameters:
   - 'arthur-windows-server-2022'
 
 variables:
-  terraformVersion: '1.5.7'
-  packerVersion: '1.9.4'
   TF_VAR_gallery_resource_group: $(GALLERY_RESOURCE_GROUP)
   TF_VAR_gallery_name: $(GALLERY_NAME)
-  IMAGE_NAME: 'mission-system-bst-windows-server-2022'
+  # IMAGE_NAME: 'mission-system-bst-windows-server-2022'
 
 stages:
 - stage: Setup
@@ -36,13 +34,13 @@ stages:
     - task: TerraformInstaller@1
       displayName: 'Install Terraform'
       inputs:
-        terraformVersion: $(terraformVersion)
+        terraformVersion: latest
     
     # Install Packer
     - task: PackerTool@0
       displayName: 'Install Packer'
       inputs:
-        version: $(packerVersion)
+        version: latest
     
     # Verify installations (Azure CLI and PowerShell are pre-installed)
     - script: |
