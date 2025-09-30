@@ -26,21 +26,17 @@ stages:
 - stage: Setup
   displayName: 'Setup Tools'
   jobs:
-  - job: InstallUnzip
-    displayName: 'Install Unzip'
-    steps:
-    
-    # Install unzip
-    - script: |
-        sudo apt-get update
-        sudo apt-get install -y unzip
-      displayName: 'Install Unzip'
 
   - job: InstallTools
     displayName: 'Install Required Tools'
     steps:
     
     # Install Terraform
+    - script: |
+        sudo apt-get update
+        sudo apt-get install -y unzip
+      displayName: 'Install Unzip'
+      
     - task: TerraformInstaller@1
       displayName: 'Install Terraform'
       inputs:
