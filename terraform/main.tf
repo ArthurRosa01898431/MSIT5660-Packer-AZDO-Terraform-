@@ -12,11 +12,11 @@ provider "azurerm" {
 }
 
 resource "azurerm_resource_group" "test" {
-  name     = var.gallery_resource_group
+  name     = "packer-rg"
   location = "eastus"
 }
 resource "azurerm_shared_image_gallery" "test" {
-  name                = var.gallery_name
+  name                = "baseline-image-cg"
   resource_group_name = azurerm_resource_group.test.name
   location            = azurerm_resource_group.test.location
   description         = "Compute Gallery for baseline images"
