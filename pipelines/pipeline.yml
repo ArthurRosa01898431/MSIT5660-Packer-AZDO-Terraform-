@@ -77,12 +77,6 @@ jobs:
       command: 'plan'
       workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
       environmentServiceNameAzureRM: 'my-azure-subscription'
-      commandOptions: '-input=false -detailed-exitcode -no-color'
-    timeoutInMinutes: 5
-    env:
-      TF_LOG: 'DEBUG'
-      TF_INPUT: 'false'
-      ARM_SKIP_PROVIDER_REGISTRATION: 'false'
 
   # Terraform Apply
   - task: TerraformTaskV4@4
