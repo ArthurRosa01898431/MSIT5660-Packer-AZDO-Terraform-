@@ -57,35 +57,35 @@ jobs:
     displayName: 'Verify Tool Installations'
 
   # Terraform Init
-  - task: TerraformTaskV4@4
-    displayName: 'Terraform Init'
-    inputs:
-      provider: 'azurerm'
-      command: 'init'
-      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-      backendServiceArm: 'my-azure-subscription'
-      backendAzureRmResourceGroupName: 'terraform'
-      backendAzureRmStorageAccountName: 'msit5660terraforn'
-      backendAzureRmContainerName: 'terraform'
-      backendAzureRmKey: 'terraform.tfstate'
+  # - task: TerraformTaskV4@4
+  #   displayName: 'Terraform Init'
+  #   inputs:
+  #     provider: 'azurerm'
+  #     command: 'init'
+  #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+  #     backendServiceArm: 'my-azure-subscription'
+  #     backendAzureRmResourceGroupName: 'terraform'
+  #     backendAzureRmStorageAccountName: 'msit5660terraforn'
+  #     backendAzureRmContainerName: 'terraform'
+  #     backendAzureRmKey: 'terraform.tfstate'
 
-  # Terraform Plan
-  - task: TerraformTaskV4@4
-    displayName: 'Terraform Plan'
-    inputs:
-      provider: 'azurerm'
-      command: 'plan'
-      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-      environmentServiceNameAzureRM: 'my-azure-subscription'
+  # # Terraform Plan
+  # - task: TerraformTaskV4@4
+  #   displayName: 'Terraform Plan'
+  #   inputs:
+  #     provider: 'azurerm'
+  #     command: 'plan'
+  #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+  #     environmentServiceNameAzureRM: 'my-azure-subscription'
 
-  # Terraform Apply
-  - task: TerraformTaskV4@4
-    displayName: 'Terraform Apply'
-    inputs:
-      provider: 'azurerm'
-      command: 'apply'
-      workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
-      environmentServiceNameAzureRM: 'my-azure-subscription'
+  # # Terraform Apply
+  # - task: TerraformTaskV4@4
+  #   displayName: 'Terraform Apply'
+  #   inputs:
+  #     provider: 'azurerm'
+  #     command: 'apply'
+  #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
+  #     environmentServiceNameAzureRM: 'my-azure-subscription'
 
   # Packer Init and Validate
   - task: PowerShell@2
@@ -96,6 +96,14 @@ jobs:
         packer init .
         packer validate .
       workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
+    env:
+      PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
+      PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
+      PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
+      PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
+      PKR_VAR_prod_arm_tenant_id: $(PROD_ARM_TENANT_ID)
+      PKR_VAR_cmnsvc_dev_subscription_id: $(CMNSVC_DEV_SUBSCRIPTION_ID)
+      PKR_VAR_image_name: ${{ parameters.IMAGE_NAME }}
   
   # Packer Build
   - task: PackerBuild@1
@@ -103,8 +111,13 @@ jobs:
     inputs:
       templatePath: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
       command: 'build'
-      variables: |
-        packer_client_id=$(PACKER_CLIENT_ID)
-        packer_client_secret=$(PACKER_CLIENT_SECRET)
-        lab_subscription_id=$(LAB_SUBSCRIPTION_ID)
-        lab_tenant_id=$(LAB_TENANT_ID)
+    env:
+      PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
+      PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
+      PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
+      PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
+      PKR_VAR_prod_arm_tenant_id: $(PROD_ARM_TENANT_ID)
+      PKR_VAR_cmnsvc_dev_subscription_id: $(CMNSVC_DEV_SUBSCRIPTION_ID)
+      PKR_VAR_image_name: ${{ parameters.IMAGE_NAME }}
+      PKR_VAR_gallery_resource_group: $(LAB_GALLERY_RESOURCE_GROUP)
+      PKR_VAR_gallery_name: $(LAB_GALLERY_NAME)
