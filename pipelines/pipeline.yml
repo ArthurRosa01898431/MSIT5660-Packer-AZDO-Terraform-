@@ -27,13 +27,13 @@ jobs:
   displayName: 'Setup Tools and Deploy Infrastructure'
   steps:
   
-  # # Install CLI tools
-  # - script: |
-  #     sudo apt-get update
-  #     sudo snap install powershell --classic
-  #     sudo apt-get install -y unzip
-  #     curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-  #   displayName: 'Install cli tools'
+  # Install CLI tools
+  - script: |
+      # sudo apt-get update
+      # sudo snap install powershell --classic
+      # sudo apt-get install -y unzip
+      curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+    displayName: 'Install cli tools'
     
   # # Install Terraform
   # - task: TerraformInstaller@1
@@ -109,9 +109,9 @@ jobs:
         TEST_RG_NAME="${IMAGE_NAME}"
 
         az login --service-principal \
-        --username $PACKER_ARM_CLIENT_ID \
-        --password $PACKER_ARM_CLIENT_SECRET \
-        --tenant $LAB_ARM_TENANT_ID
+          --username $PACKER_ARM_CLIENT_ID \
+          --password $PACKER_ARM_CLIENT_SECRET \
+          --tenant $LAB_ARM_TENANT_ID
 
         az account set --subscription $LAB_ARM_SUBSCRIPTION_ID
 
