@@ -127,7 +127,7 @@ jobs:
     displayName: 'Packer Init, Validate, and Build'   
     workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
-      PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
+      lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
       PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
       PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
