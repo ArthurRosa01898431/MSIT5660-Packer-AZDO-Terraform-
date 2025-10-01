@@ -78,22 +78,40 @@ jobs:
   #     workingDirectory: '$(System.DefaultWorkingDirectory)/terraform'
   #     environmentServiceNameAzureRM: 'my-azure-subscription'
 
-  # Packer Init and Validate
+  # Packer Init, Validate, and Build
   - task: PowerShell@2
-    displayName: 'Packer Init and Validate'
+    displayName: 'Packer Init, Validate, and Build'
     inputs:
       targetType: 'inline'
       script: |
         packer init .
         packer validate .
+
+        # Install required tools
+        apk add yq openssl
+
+        # Parse image configuration
+        baseImage=$(yq ".${{ parameters.IMAGE_NAME }}" $(System.DefaultWorkingDirectory)/config/image-configs.yml)
+        export PKR_VAR_image_publisher=$(echo "$baseImage" | yq '.publisher')
+        export PKR_VAR_image_offer=$(echo "$baseImage" | yq '.offer')
+        export PKR_VAR_image_sku=$(echo "$baseImage" | yq '.sku')
+
+         # Generate image version
+        versionPrefix="$(date +'%Y.%m')"
+        versionPatch="$(date +'%d%H%M')"
+        export PKR_VAR_image_version="${versionPrefix}.${versionPatch}"
+
+        # Build image with Packer
+        packer build ./image-configs/${{ parameters.IMAGE_NAME }}/packer
+
+
+        
       workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
       PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
       PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
       PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
-      PKR_VAR_prod_arm_tenant_id: $(PROD_ARM_TENANT_ID)
-      PKR_VAR_cmnsvc_dev_subscription_id: $(CMNSVC_DEV_SUBSCRIPTION_ID)
       PKR_VAR_image_name: ${{ parameters.IMAGE_NAME }}
   
   # Packer Build
