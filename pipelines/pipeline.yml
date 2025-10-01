@@ -82,6 +82,7 @@ jobs:
   - script: |
         packer init .
         packer validate .
+        echo $(LAB_ARM_SUBSCRIPTION_ID) $(LAB_ARM_TENANT_ID) $(PACKER_ARM_CLIENT_ID) $(PACKER_ARM_CLIENT_SECRET)
 
         # Install required tools
         # Install the correct yq (Go version)
@@ -100,7 +101,7 @@ jobs:
         export PKR_VAR_image_version="${versionPrefix}.${versionPatch}"
 
         # Build image with Packer
-        packer build ./image-configs/${{ parameters.IMAGE_NAME }}/packer
+        packer build ./$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer
 
         # Generate test resource group name
         formatted_version=$(echo $PKR_VAR_image_version | tr '.' '-')
@@ -124,7 +125,6 @@ jobs:
           --admin-password "Password123!@#" \
           --size "Standard_D4ads_v5"
     displayName: 'Packer Init, Validate, and Build'   
-    workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
       PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
