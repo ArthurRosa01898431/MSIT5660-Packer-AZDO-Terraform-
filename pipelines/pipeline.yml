@@ -91,7 +91,7 @@ jobs:
         export PKR_VAR_image_publisher=$(echo "$baseImage" | yq '.publisher')
         export PKR_VAR_image_offer=$(echo "$baseImage" | yq '.offer')
         export PKR_VAR_image_sku=$(echo "$baseImage" | yq '.sku')
-
+echo "Base Image: $PKR_VAR_image_publisher, $PKR_VAR_image_offer, $PKR_VAR_image_sku"
          # Generate image version
         versionPrefix="$(date +'%Y.%m')"
         versionPatch="$(date +'%d%H%M')"
