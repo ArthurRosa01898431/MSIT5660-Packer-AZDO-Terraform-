@@ -6,7 +6,6 @@ terraform {
     }
   }
 
-  backend "local" {}
 }
 
 provider "azurerm" {
