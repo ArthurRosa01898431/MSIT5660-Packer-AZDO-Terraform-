@@ -79,11 +79,7 @@ jobs:
   #     environmentServiceNameAzureRM: 'my-azure-subscription'
 
   # Packer Init, Validate, and Build
-  - task: PowerShell@2
-    displayName: 'Packer Init, Validate, and Build'
-    inputs:
-      targetType: 'inline'
-      script: |
+  - script: |
         packer init .
         packer validate .
 
@@ -125,10 +121,8 @@ jobs:
           --admin-username "packer" \
           --admin-password "Password123!@#" \
           --size "Standard_D4ads_v5"
-
-
-        
-      workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
+    displayName: 'Packer Init, Validate, and Build'   
+    workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
       PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
