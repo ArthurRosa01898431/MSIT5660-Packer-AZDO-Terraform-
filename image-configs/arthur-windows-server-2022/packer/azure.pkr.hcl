@@ -1,11 +1,11 @@
 source azure-arm vm {
     client_id = var.packer_client_id
     client_secret = var.packer_client_secret
-    subscription_id = var.lab_subscription_id
-    tenant_id = var.lab_tenant_id
+    subscription_id = var.subscription_id
+    tenant_id = var.tenant_id
 
     shared_image_gallery_destination {
-        subscription = var.lab_subscription_id
+        subscription = var.subscription_id
         resource_group = "packer-rg"
         gallery_name = "baseline_image_cg"
         image_name = var.image_name
