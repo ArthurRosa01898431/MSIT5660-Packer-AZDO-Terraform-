@@ -127,36 +127,10 @@ jobs:
     displayName: 'Packer Init, Validate, and Build'   
     workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
-      PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
-      PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
       PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
       PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
       PKR_VAR_image_name: ${{ parameters.IMAGE_NAME }}
-      
-
       PKR_VAR_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_tenant_id: $(LAB_ARM_TENANT_ID)
       PKR_VAR_client_id: $(PACKER_ARM_CLIENT_ID)
       PKR_VAR_client_secret: $(PACKER_ARM_CLIENT_SECRET)
-      PKR_VAR_image_version: "2024.10.01001"  # Will be overridden by script
-      PKR_VAR_image_publisher: "MicrosoftWindowsServer"  # Will be overridden by script
-      PKR_VAR_image_offer: "WindowsServer"  # Will be overridden by script
-      PKR_VAR_image_sku: "2022-datacenter-azure-edition-smalldisk"  # Will be overridden by script
-      
-  
-  # Packer Build
-  - task: PackerBuild@1
-    displayName: 'Packer Build'
-    inputs:
-      templatePath: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
-      command: 'build'
-    env:
-      PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
-      PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
-      PKR_VAR_packer_client_id: $(PACKER_ARM_CLIENT_ID)
-      PKR_VAR_packer_client_secret: $(PACKER_ARM_CLIENT_SECRET)
-      PKR_VAR_prod_arm_tenant_id: $(PROD_ARM_TENANT_ID)
-      PKR_VAR_cmnsvc_dev_subscription_id: $(CMNSVC_DEV_SUBSCRIPTION_ID)
-      PKR_VAR_image_name: ${{ parameters.IMAGE_NAME }}
-      PKR_VAR_gallery_resource_group: $(LAB_GALLERY_RESOURCE_GROUP)
-      PKR_VAR_gallery_name: $(LAB_GALLERY_NAME)
