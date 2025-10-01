@@ -41,11 +41,11 @@ jobs:
   #   inputs:
   #     terraformVersion: latest
   
-  # # Install Packer
-  # - task: PackerTool@0
-  #   displayName: 'Install Packer'
-  #   inputs:
-  #     version: 1.14.2
+  # Install Packer
+  - task: PackerTool@0
+    displayName: 'Install Packer'
+    inputs:
+      version: 1.14.2
   
   # Terraform Init
   # - task: TerraformTaskV4@4
