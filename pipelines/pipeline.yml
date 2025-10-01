@@ -123,10 +123,8 @@ jobs:
           --name "TestVM" \
           --image "/subscriptions/$LAB_ARM_SUBSCRIPTION_ID/resourceGroups/packer-rg/providers/Microsoft.Compute/galleries/baseline_image_cg/images/$PKR_VAR_image_name/versions/$PKR_VAR_image_version" \
           --admin-username "packer" \
-          --admin-password "$random_password" \
-          --size "Standard_D4ads_v5" \
-          --security-type "TrustedLaunch" \
-          --os-disk-size-gb 512
+          --admin-password "Password123!@#" \
+          --size "Standard_D4ads_v5"
 
 
         
