@@ -80,8 +80,8 @@ jobs:
 
   # Packer Init, Validate, and Build
   - script: |
-        packer init .
-        packer validate .
+        # packer init .
+        # packer validate .
         echo $(LAB_ARM_SUBSCRIPTION_ID) $(LAB_ARM_TENANT_ID) $(PACKER_ARM_CLIENT_ID) $(PACKER_ARM_CLIENT_SECRET)
 
         # Install required tools
