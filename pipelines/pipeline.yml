@@ -27,35 +27,26 @@ jobs:
   displayName: 'Setup Tools and Deploy Infrastructure'
   steps:
   
-  # Install CLI tools
-  - script: |
-      sudo apt-get update
-      sudo snap install powershell --classic
-      sudo apt-get install -y unzip
-      curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-    displayName: 'Install cli tools'
+  # # Install CLI tools
+  # - script: |
+  #     sudo apt-get update
+  #     sudo snap install powershell --classic
+  #     sudo apt-get install -y unzip
+  #     curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+  #   displayName: 'Install cli tools'
     
-  # Install Terraform
-  - task: TerraformInstaller@1
-    displayName: 'Install Terraform'
-    inputs:
-      terraformVersion: latest
+  # # Install Terraform
+  # - task: TerraformInstaller@1
+  #   displayName: 'Install Terraform'
+  #   inputs:
+  #     terraformVersion: latest
   
-  # Install Packer
-  - task: PackerTool@0
-    displayName: 'Install Packer'
-    inputs:
-      version: 1.14.2
+  # # Install Packer
+  # - task: PackerTool@0
+  #   displayName: 'Install Packer'
+  #   inputs:
+  #     version: 1.14.2
   
-  # Verify installations
-  - script: |
-      echo "Verifying tool installations:"
-      terraform --version
-      packer --version
-      az --version
-      pwsh -Command "Get-Module -ListAvailable Az | Select-Object Name, Version"
-    displayName: 'Verify Tool Installations'
-
   # Terraform Init
   # - task: TerraformTaskV4@4
   #   displayName: 'Terraform Init'
