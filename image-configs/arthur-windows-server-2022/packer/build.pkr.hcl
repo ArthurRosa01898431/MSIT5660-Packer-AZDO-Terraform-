@@ -6,7 +6,7 @@ build {
   # System Preparation
   provisioner "file" {
     sources = [
-      "image-configs/arthur-windows-server-2022/configs/system-prep/Configure-WinRM.ps1"
+      "../configs/system-prep/Configure-WinRM.ps1"
     ]
     destination = "C:\\temporary\\"
   }
