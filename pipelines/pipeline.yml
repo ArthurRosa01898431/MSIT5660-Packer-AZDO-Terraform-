@@ -84,7 +84,7 @@ jobs:
         packer validate .
 
         # Install required tools
-        sudo apt-get install -y jq
+        sudo apt-get install -y yq
 
         # Parse image configuration
         baseImage=$(yq ".${{ parameters.IMAGE_NAME }}" $(System.DefaultWorkingDirectory)/config/image-configs.yml)
