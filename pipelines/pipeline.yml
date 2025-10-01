@@ -104,6 +104,30 @@ jobs:
         # Build image with Packer
         packer build ./image-configs/${{ parameters.IMAGE_NAME }}/packer
 
+        # Generate test resource group name
+        formatted_version=$(echo $PKR_VAR_image_version | tr '.' '-')
+        TEST_RG_NAME="${IMAGE_NAME}"
+
+        az login --service-principal \
+        --username $PACKER_ARM_CLIENT_ID \
+        --password $PACKER_ARM_CLIENT_SECRET \
+        --tenant $LAB_ARM_TENANT_ID
+
+        az account set --subscription $LAB_ARM_SUBSCRIPTION_ID
+
+         # Create resource group and VM
+        az group create --name $TEST_RG_NAME --location "usgovvirginia"
+
+        timeout 1000s az vm create \
+          --resource-group "$TEST_RG_NAME" \
+          --name "TestVM" \
+          --image "/subscriptions/$LAB_ARM_SUBSCRIPTION_ID/resourceGroups/packer-rg/providers/Microsoft.Compute/galleries/baseline_image_cg/images/$PKR_VAR_image_name/versions/$PKR_VAR_image_version" \
+          --admin-username "packer" \
+          --admin-password "$random_password" \
+          --size "Standard_D4ads_v5" \
+          --security-type "TrustedLaunch" \
+          --os-disk-size-gb 512
+
 
         
       workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
