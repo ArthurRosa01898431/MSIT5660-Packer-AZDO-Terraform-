@@ -101,7 +101,7 @@ jobs:
         export PKR_VAR_image_version="${versionPrefix}.${versionPatch}"
 
         # Build image with Packer
-        packer build ./$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer
+        packer build .
 
         # Generate test resource group name
         formatted_version=$(echo $PKR_VAR_image_version | tr '.' '-')
@@ -125,6 +125,7 @@ jobs:
           --admin-password "Password123!@#" \
           --size "Standard_D4ads_v5"
     displayName: 'Packer Init, Validate, and Build'   
+    packer build ./$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer
     env:
       PKR_VAR_lab_subscription_id: $(LAB_ARM_SUBSCRIPTION_ID)
       PKR_VAR_lab_tenant_id: $(LAB_ARM_TENANT_ID)
