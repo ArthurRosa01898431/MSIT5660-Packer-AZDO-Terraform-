@@ -19,11 +19,15 @@ build {
     ]
   }
 
-
-#   # Doing a windows restart at the end of provisioning made it a lot more consistent to build a usable image
-#   provisioner "windows-restart" {
-#     restart_timeout = "15m"
-#   } 
+  provisioner "powershell" {
+    inline = [
+      "Write-Host '==> Customizing Desktop'",
+      
+      # Set desktop wallpaper to solid color (blue)
+      "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Desktop' -Name 'Wallpaper' -Value ''",
+      "Set-ItemProperty -Path 'HKCU:\\Control Panel\\Colors' -Name 'Background' -Value '0 120 215'"
+    ]
+  }
 
   provisioner "powershell" {
     inline = [
