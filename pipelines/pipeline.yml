@@ -116,7 +116,7 @@ jobs:
         az account set --subscription $LAB_ARM_SUBSCRIPTION_ID
 
          # Create resource group and VM
-        az group create --name $TEST_RG_NAME --location "usgovvirginia"
+        az group create --name $TEST_RG_NAME --location "eastus"
         PKR_VAR_image_version='2025.10.010226'
         timeout 1000s az vm create \
           --resource-group "$TEST_RG_NAME" \
