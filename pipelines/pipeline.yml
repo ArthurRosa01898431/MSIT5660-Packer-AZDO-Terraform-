@@ -101,7 +101,7 @@ jobs:
         export PKR_VAR_image_version="${versionPrefix}.${versionPatch}"
 
         # Build image with Packer
-        # packer build .
+        packer build .
 
         # Generate test resource group name
         formatted_version=$(echo $PKR_VAR_image_version | tr '.' '-')
@@ -117,7 +117,7 @@ jobs:
 
          # Create resource group and VM
         az group create --name $TEST_RG_NAME --location "eastus"
-        PKR_VAR_image_version='2025.10.010226'
+        # PKR_VAR_image_version='2025.10.010226'
         timeout 1000s az vm create \
           --resource-group "$TEST_RG_NAME" \
           --name "TestVM" \
