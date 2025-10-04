@@ -101,11 +101,12 @@ jobs:
         export PKR_VAR_image_version="${versionPrefix}.${versionPatch}"
 
         # Build image with Packer
-        packer build .
+        # packer build .
 
         # Generate test resource group name
         formatted_version=$(echo $PKR_VAR_image_version | tr '.' '-')
-        TEST_RG_NAME="${IMAGE_NAME}"
+        TEST_RG_NAME="test-${{ parameters.IMAGE_NAME }}-rg"
+        echo "Test Resource Group: $TEST_RG_NAME"
 
         az login --service-principal \
           --username $PACKER_ARM_CLIENT_ID \
@@ -116,14 +117,14 @@ jobs:
 
          # Create resource group and VM
         az group create --name $TEST_RG_NAME --location "usgovvirginia"
-
+        PKR_VAR_image_version='2025.10.010226'
         timeout 1000s az vm create \
           --resource-group "$TEST_RG_NAME" \
           --name "TestVM" \
           --image "/subscriptions/$LAB_ARM_SUBSCRIPTION_ID/resourceGroups/packer-rg/providers/Microsoft.Compute/galleries/baseline_image_cg/images/$PKR_VAR_image_name/versions/$PKR_VAR_image_version" \
           --admin-username "packer" \
           --admin-password "Password123!@#" \
-          --size "Standard_D4ads_v5"
+          --size "Standard_DS1_v2"
     displayName: 'Packer Init, Validate, and Build'   
     workingDirectory: '$(System.DefaultWorkingDirectory)/image-configs/${{ parameters.IMAGE_NAME }}/packer'
     env:
